@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso al Portal Académico - UNAH</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="unah-hero-login-page">
+
+  <!-- HEADER INSTITUCIONAL HERO -->
+  <header class="unah-hero-header">
+    <a href="/login.html" class="unah-hero-logo">
+      <div class="unah-logo-badge" style="border-radius: 0;">UNAH</div>
+      <div class="unah-hero-logo-tag">
+        <span style="opacity: 0.6; margin: 0 4px; font-weight: 300;">|</span> DIPP <span class="unah-hero-logo-gold">Registro</span>
+      </div>
+    </a>
+    <div class="unah-hero-navlinks d-none d-md-flex">
+      <a href="/dashboard.html" class="unah-hero-link">Inicio</a>
+      <a href="/catalog.html" class="unah-hero-link">Oferta Académica</a>
+      <a href="#" class="unah-hero-link" onclick="alert('Soporte DIPP: soporte.matricula@unah.edu.hn'); return false;">Soporte</a>
+      <a href="/register.html" class="btn-unah-gold" style="font-size: 0.8rem; padding: 0.45rem 1.15rem; border-radius: 0;">
+        Crear expediente
+      </a>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR CENTRAL DE LA TARJETA DE ACCESO -->
+  <main class="unah-hero-body">
+    <div class="unah-login-center-card">
+      <div class="unah-login-center-header">
+        <!-- ÍCONO BIRRETE EN CÍRCULO DORADO -->
+        <div class="unah-login-avatar-circle">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18C5 19.94 8.13 22 12 22C15.87 22 19 19.94 19 17.18V13.18L12 17L5 13.18Z"/>
+          </svg>
+        </div>
+        <h1 class="unah-login-center-title">Portal Estudiantil</h1>
+        <p class="unah-login-center-desc">Ingresa tus credenciales oficiales para gestionar tu matrícula</p>
+      </div>
+
+      <div id="error" class="alert alert-danger d-none py-2 px-3 small mb-3"></div>
+
+      <form id="loginForm">
+        <!-- NÚMERO DE CUENTA CON ÍCONO -->
+        <div class="unah-field-wrap">
+          <label class="unah-field-label" for="accountNumber">Número de Cuenta</label>
+          <div class="unah-field-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          </div>
+          <input type="text" id="accountNumber" name="accountNumber" class="unah-field-input-box" placeholder="Ej: 20261001234" required value="20261001234">
+        </div>
+
+        <!-- CONTRASEÑA CON ÍCONO -->
+        <div class="unah-field-wrap">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="unah-field-label m-0" for="password">Contraseña</label>
+            <a href="#" onclick="alert('Comunícate con soporte institucional: dgt@unah.edu.hn'); return false;" class="text-decoration-none small text-muted" style="font-size: 0.78rem;">
+              ¿Olvidaste tu clave?
+            </a>
+          </div>
+          <div class="unah-field-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+            </svg>
+          </div>
+          <input type="password" id="password" name="password" class="unah-field-input-box" placeholder="••••••••" required value="123456">
+        </div>
+
+        <!-- BOTÓN PRINCIPAL DORADO ESTILO CAMPUS VIRTUAL -->
+        <button type="submit" class="btn-unah-submit">
+          <span>Ingresar al Portal</span>
+          <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24">
+            <path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="unah-login-center-footer">
+        <span class="text-muted small">¿Estudiante de primer ingreso?</span>
+        <a href="/register.html" class="small fw-bold text-decoration-none ms-1" style="color: var(--unah-blue);">
+          Crear mi expediente
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER INSTITUCIONAL -->
+  <footer class="unah-hero-footer">
+    Universidad Nacional Autónoma de Honduras &copy; 2026 &bull; Dirección de Ingreso, Permanencia y Promoción (DIPP)
+  </footer>
+
+  <script src="/js/utils.js" type="module"></script>
+  <script src="/js/auth.js" type="module"></script>
+</body>
+</html>
