@@ -1,72 +1,122 @@
 // js/auth.js
-// Handles login, registration and logout using localStorage and mockFetch
-import { mockFetch } from './utils.js';
+// Manejo de inicio de sesión, registro y cierre de sesión conectado a la API REST
+import { apiFetch, getToken, logout } from './utils.js';
 
-// Helper to redirect if already logged in
 function redirectIfAuthenticated() {
-  const token = localStorage.getItem('token');
-  if (token) {
-    window.location.href = 'dashboard.html';
+  if (getToken()) {
+    window.location.href = '/dashboard.html';
   }
 }
 
-// Login form handling
 export function initLoginForm() {
   redirectIfAuthenticated();
   const form = document.getElementById('loginForm');
   if (!form) return;
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('registered') === '1') {
+    const errDiv = document.getElementById('error');
+    if (errDiv) {
+      errDiv.className = 'alert alert-success py-2 px-3 small mb-3';
+      errDiv.textContent = 'Expediente registrado correctamente. Inicia sesión con tu número de cuenta.';
+    }
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const errDiv = document.getElementById('error');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (errDiv) {
+      errDiv.className = 'alert alert-danger d-none py-2 px-3 small mb-3';
+      errDiv.textContent = '';
+    }
+
     const data = Object.fromEntries(new FormData(form));
+    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verificando credenciales...';
+    }
+
     try {
-      const resp = await mockFetch('/auth/login', {
+      const resp = await apiFetch('/auth/login', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          accountNumber: data.accountNumber?.trim(),
+          password: data.password
+        })
       });
+
       localStorage.setItem('token', resp.token);
-      window.location.href = 'dashboard.html';
+      if (resp.user) {
+        localStorage.setItem('user', JSON.stringify(resp.user));
+      }
+      window.location.href = '/dashboard.html';
     } catch (err) {
-      const errDiv = document.getElementById('error');
       if (errDiv) {
-        errDiv.textContent = 'Error al iniciar sesión';
+        errDiv.textContent = err.message || 'Error al iniciar sesión';
         errDiv.classList.remove('d-none');
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
       }
     }
   });
 }
 
-// Register form handling
 export function initRegisterForm() {
   redirectIfAuthenticated();
   const form = document.getElementById('registerForm');
   if (!form) return;
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const errDiv = document.getElementById('errorReg');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (errDiv) {
+      errDiv.classList.add('d-none');
+      errDiv.textContent = '';
+    }
+
     const data = Object.fromEntries(new FormData(form));
+    const originalBtnText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registrando expediente...';
+    }
+
     try {
-      await mockFetch('/auth/register', {
+      await apiFetch('/auth/register', {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          firstName: data.firstName?.trim(),
+          lastName: data.lastName?.trim(),
+          email: data.email?.trim(),
+          accountNumber: data.accountNumber?.trim(),
+          career: data.career?.trim(),
+          password: data.password
+        })
       });
-      // after successful registration go to login
-      window.location.href = 'login.html';
+
+      window.location.href = '/login.html?registered=1';
     } catch (err) {
-      const errDiv = document.getElementById('errorReg');
       if (errDiv) {
-        errDiv.textContent = 'Error al registrarse';
+        errDiv.textContent = err.message || 'Error al registrarse';
         errDiv.classList.remove('d-none');
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
       }
     }
   });
 }
 
-// Logout helper – used from any page
-export function logout() {
-  localStorage.removeItem('token');
-  window.location.href = 'login.html';
-}
+export { logout };
 
-// Auto‑run when script is loaded (for pages that include it directly)
 if (document.getElementById('loginForm')) {
   initLoginForm();
 } else if (document.getElementById('registerForm')) {

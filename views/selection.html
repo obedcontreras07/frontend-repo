@@ -20,7 +20,7 @@
     <div class="unah-user-nav">
       <div class="unah-user-pill">
         <span class="puma-dot"></span>
-        <span>Estudiante UNAH</span> &#9662;
+        <span id="userName">Estudiante UNAH</span> &#9662;
       </div>
       <button class="unah-logout-btn" onclick="logout()">
         <span>Cerrar sesión</span>
@@ -111,11 +111,5 @@
 
   <script src="/js/utils.js" type="module"></script>
   <script src="/js/selection.js" type="module"></script>
-  <script>
-    function logout() {
-      localStorage.removeItem('token');
-      window.location.href = '/login.html';
-    }
-  </script>
 </body>
 </html>
