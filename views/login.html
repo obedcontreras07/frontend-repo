@@ -37,22 +37,33 @@
             <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18C5 19.94 8.13 22 12 22C15.87 22 19 19.94 19 17.18V13.18L12 17L5 13.18Z"/>
           </svg>
         </div>
-        <h1 class="unah-login-center-title">Portal Estudiantil</h1>
-        <p class="unah-login-center-desc">Ingresa tus credenciales oficiales para gestionar tu matrícula</p>
+        <h1 class="unah-login-center-title" id="loginTitle">Portal Estudiantil</h1>
+        <p class="unah-login-center-desc" id="loginDesc">Ingresa tus credenciales oficiales para gestionar tu matrícula</p>
       </div>
+
+      <!-- SELECTOR DE TIPO DE ACCESO: ESTUDIANTE / ADMINISTRADOR -->
+      <div class="d-flex mb-3" style="border: 1.5px solid #cbd5e1; background: #f8fafc;">
+        <button type="button" id="roleBtnStudent" class="flex-fill py-2 fw-bold border-0 small" style="background: var(--unah-blue-dark); color: #ffffff; cursor: pointer;">
+          Estudiante
+        </button>
+        <button type="button" id="roleBtnAdmin" class="flex-fill py-2 fw-bold border-0 small" style="background: transparent; color: var(--unah-muted); cursor: pointer;">
+          Administrador
+        </button>
+      </div>
+      <input type="hidden" id="selectedRole" value="student">
 
       <div id="error" class="alert alert-danger d-none py-2 px-3 small mb-3"></div>
 
       <form id="loginForm">
         <!-- NÚMERO DE CUENTA CON ÍCONO -->
         <div class="unah-field-wrap">
-          <label class="unah-field-label" for="accountNumber">Número de Cuenta</label>
+          <label class="unah-field-label" for="accountNumber" id="accountLabel">Número de Cuenta</label>
           <div class="unah-field-icon">
             <svg viewBox="0 0 24 24">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
             </svg>
           </div>
-          <input type="text" id="accountNumber" name="accountNumber" class="unah-field-input-box" placeholder="Ej: 20261001234" required value="20261001234">
+          <input type="text" id="accountNumber" name="accountNumber" class="unah-field-input-box" placeholder="Ej: 20260000000" required>
         </div>
 
         <!-- CONTRASEÑA CON ÍCONO -->
@@ -68,7 +79,7 @@
               <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
             </svg>
           </div>
-          <input type="password" id="password" name="password" class="unah-field-input-box" placeholder="••••••••" required value="123456">
+          <input type="password" id="password" name="password" class="unah-field-input-box" placeholder="••••••••" required>
         </div>
 
         <!-- BOTÓN PRINCIPAL DORADO ESTILO CAMPUS VIRTUAL -->
