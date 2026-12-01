@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración Académica - UNAH DIPP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body>
+  <header class="unah-topbar">
+    <a href="/admin.html" class="unah-brand">
+      <div class="unah-logo-badge">UNAH</div>
+      <div class="unah-brand-text">
+        <span class="unah-brand-name">ADMINISTRACIÓN ACADÉMICA</span>
+        <span class="unah-brand-sub">Dirección de Ingreso, Permanencia y Promoción (DIPP)</span>
+      </div>
+    </a>
+    <div class="unah-user-nav">
+      <div class="unah-user-pill">
+        <span class="puma-dot"></span>
+        <span id="userName">Administrador</span>
+      </div>
+      <button class="unah-logout-btn" onclick="logout()">
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="unah-layout">
+    <aside class="unah-sidebar">
+      <div class="unah-sidebar-heading">Gestión DIPP</div>
+      <ul class="unah-sidebar-nav" id="adminTabs">
+        <li><a href="#resumen" class="unah-nav-link active" data-tab="resumen"><span class="bullet">&#9679;</span><span>Resumen y Reportes</span></a></li>
+        <li><a href="#asignaturas" class="unah-nav-link" data-tab="asignaturas"><span class="bullet">&#9679;</span><span>Asignaturas</span></a></li>
+        <li><a href="#secciones" class="unah-nav-link" data-tab="secciones"><span class="bullet">&#9679;</span><span>Secciones</span></a></li>
+        <li><a href="#periodos" class="unah-nav-link" data-tab="periodos"><span class="bullet">&#9679;</span><span>Períodos</span></a></li>
+        <li><a href="#estudiantes" class="unah-nav-link" data-tab="estudiantes"><span class="bullet">&#9679;</span><span>Estudiantes y Matrículas</span></a></li>
+      </ul>
+
+      <div class="sidebar-puma-card">
+        <img src="/assets/puma_unah.jpg" alt="Puma UNAH" class="sidebar-puma-img">
+        <p class="sidebar-puma-text">Panel Administrativo</p>
+      </div>
+    </aside>
+
+    <main class="unah-main">
+      <div class="unah-page-header">
+        <h1 class="unah-title">Administración Académica</h1>
+        <p class="unah-subtitle">Gestión de asignaturas, secciones, períodos, cupos y reportes institucionales.</p>
+      </div>
+
+      <div id="adminFeedback" class="alert d-none py-2 px-3 small mb-3"></div>
+
+      <!-- TARJETAS MÉTRICAS -->
+      <div class="unah-metrics-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="unah-metric-card">
+          <div class="unah-metric-label">Estudiantes</div>
+          <div class="unah-metric-value" id="statStudents">0</div>
+        </div>
+        <div class="unah-metric-card blue-accent">
+          <div class="unah-metric-label">Asignaturas</div>
+          <div class="unah-metric-value" id="statSubjects">0</div>
+        </div>
+        <div class="unah-metric-card">
+          <div class="unah-metric-label">Secciones</div>
+          <div class="unah-metric-value" id="statSections">0</div>
+        </div>
+        <div class="unah-metric-card blue-accent">
+          <div class="unah-metric-label">Matrículas</div>
+          <div class="unah-metric-value" id="statEnrollments">0</div>
+        </div>
+      </div>
+
+      <!-- TAB: RESUMEN Y REPORTES -->
+      <section id="tab-resumen" class="admin-tab">
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Ocupación de Secciones</h2>
+            <span class="badge bg-light text-muted border">Tiempo real</span>
+          </div>
+          <div id="occupancyContainer">Cargando ocupación...</div>
+        </div>
+
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Demanda por Asignatura</h2>
+            <span class="badge bg-light text-muted border">Consolidado</span>
+          </div>
+          <div id="demandContainer">Cargando demanda...</div>
+        </div>
+      </section>
+
+      <!-- TAB: ASIGNATURAS -->
+      <section id="tab-asignaturas" class="admin-tab d-none">
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Nueva Asignatura</h2>
+          </div>
+          <form id="createSubjectForm" class="row g-3">
+            <div class="col-md-3">
+              <label class="unah-field-label" for="subCode">Código</label>
+              <input type="text" id="subCode" class="unah-input-box" placeholder="Ej: INF-410" required>
+            </div>
+            <div class="col-md-5">
+              <label class="unah-field-label" for="subName">Nombre</label>
+              <input type="text" id="subName" class="unah-input-box" placeholder="Ej: Sistemas Distribuidos" required>
+            </div>
+            <div class="col-md-2">
+              <label class="unah-field-label" for="subCredits">Créditos (UV)</label>
+              <input type="number" id="subCredits" class="unah-input-box" min="1" max="10" value="4" required>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="submit" class="btn-unah-gold w-100 justify-content-center">Crear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Catálogo de Asignaturas</h2>
+          </div>
+          <div id="adminSubjectsContainer">Cargando asignaturas...</div>
+        </div>
+      </section>
+
+      <!-- TAB: SECCIONES -->
+      <section id="tab-secciones" class="admin-tab d-none">
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Abrir Nueva Sección</h2>
+          </div>
+          <form id="createSectionForm" class="row g-3">
+            <div class="col-md-4">
+              <label class="unah-field-label" for="secSubject">Asignatura</label>
+              <select id="secSubject" class="unah-input-box" required></select>
+            </div>
+            <div class="col-md-3">
+              <label class="unah-field-label" for="secPeriod">Período</label>
+              <select id="secPeriod" class="unah-input-box" required></select>
+            </div>
+            <div class="col-md-2">
+              <label class="unah-field-label" for="secCode">Sección</label>
+              <input type="text" id="secCode" class="unah-input-box" placeholder="Ej: B" required>
+            </div>
+            <div class="col-md-3">
+              <label class="unah-field-label" for="secClassroom">Aula</label>
+              <input type="text" id="secClassroom" class="unah-input-box" placeholder="Ej: Lab 3" required>
+            </div>
+            <div class="col-md-4">
+              <label class="unah-field-label" for="secTeacher">Docente</label>
+              <input type="text" id="secTeacher" class="unah-input-box" placeholder="Ej: Ing. Ana López" required>
+            </div>
+            <div class="col-md-5">
+              <label class="unah-field-label" for="secSchedule">Horario (separado por coma si son varios)</label>
+              <input type="text" id="secSchedule" class="unah-input-box" placeholder="Ej: Lunes 14:00 - 15:30, Miércoles 14:00 - 15:30" required>
+            </div>
+            <div class="col-md-3">
+              <label class="unah-field-label" for="secCapacity">Cupo Máximo</label>
+              <input type="number" id="secCapacity" class="unah-input-box" min="1" value="30" required>
+            </div>
+            <div class="col-12 text-end">
+              <button type="submit" class="btn-unah-gold">Crear Sección</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Secciones Registradas</h2>
+          </div>
+          <div id="adminSectionsContainer">Cargando secciones...</div>
+        </div>
+      </section>
+
+      <!-- TAB: PERÍODOS -->
+      <section id="tab-periodos" class="admin-tab d-none">
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Configurar / Abrir Período Académico</h2>
+          </div>
+          <form id="periodForm" class="row g-3">
+            <div class="col-md-3">
+              <label class="unah-field-label" for="perCode">Código Período</label>
+              <input type="text" id="perCode" class="unah-input-box" value="II-2026" required>
+            </div>
+            <div class="col-md-3">
+              <label class="unah-field-label" for="perStatus">Estado</label>
+              <select id="perStatus" class="unah-input-box" required>
+                <option value="open">Abierto (open)</option>
+                <option value="closed">Cerrado (closed)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="unah-field-label" for="perMaxCredits">Máx. Créditos</label>
+              <input type="number" id="perMaxCredits" class="unah-input-box" min="1" value="18" required>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button type="submit" class="btn-unah-gold w-100 justify-content-center">Guardar Período</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Períodos Registrados</h2>
+          </div>
+          <div id="adminPeriodsContainer">Cargando períodos...</div>
+        </div>
+      </section>
+
+      <!-- TAB: ESTUDIANTES Y MATRÍCULAS -->
+      <section id="tab-estudiantes" class="admin-tab d-none">
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Estudiantes Registrados</h2>
+          </div>
+          <div id="adminStudentsContainer">Cargando estudiantes...</div>
+        </div>
+
+        <div class="unah-card">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title">Matrículas del Sistema</h2>
+          </div>
+          <div id="adminEnrollmentsContainer">Cargando matrículas...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/utils.js" type="module"></script>
+  <script src="/js/admin.js" type="module"></script>
+</body>
+</html>

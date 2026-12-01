@@ -1,10 +1,11 @@
 // js/auth.js
-// Manejo de inicio de sesión, registro y cierre de sesión conectado a la API REST
-import { apiFetch, getToken, logout } from './utils.js';
+// Manejo de inicio de sesión, registro y redirección por rol conectado a la API REST
+import { apiFetch, getToken, getUser, logout, setUser } from './utils.js';
 
 function redirectIfAuthenticated() {
   if (getToken()) {
-    window.location.href = '/dashboard.html';
+    const user = getUser();
+    window.location.href = user?.role === 'admin' ? '/admin.html' : '/dashboard.html';
   }
 }
 
@@ -48,10 +49,8 @@ export function initLoginForm() {
       });
 
       localStorage.setItem('token', resp.token);
-      if (resp.user) {
-        localStorage.setItem('user', JSON.stringify(resp.user));
-      }
-      window.location.href = '/dashboard.html';
+      if (resp.user) setUser(resp.user);
+      window.location.href = resp.user?.role === 'admin' ? '/admin.html' : '/dashboard.html';
     } catch (err) {
       if (errDiv) {
         errDiv.textContent = err.message || 'Error al iniciar sesión';

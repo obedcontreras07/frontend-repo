@@ -19,6 +19,7 @@ export async function loadCatalog() {
       credits: sec.subject?.credits || 0,
       sectionCode: sec.sectionCode || 'A',
       teacher: sec.teacherName || 'Por asignar',
+      classroom: sec.classroom || 'Por asignar',
       schedule: Array.isArray(sec.schedule) ? sec.schedule.join(', ') : (sec.schedule || ''),
       enrolledCount: sec.enrolledCount ?? 0,
       capacity: sec.capacity ?? 0,
@@ -43,6 +44,7 @@ export async function loadCatalog() {
                 <th>Asignatura</th>
                 <th>Créditos</th>
                 <th>Docente</th>
+                <th>Aula</th>
                 <th>Horario</th>
                 <th>Cupos</th>
                 <th style="text-align: right;">Acción</th>
@@ -59,6 +61,7 @@ export async function loadCatalog() {
                   <td><strong>${item.name}</strong></td>
                   <td><span class="badge bg-warning-subtle text-dark border border-warning">${item.credits} UV</span></td>
                   <td>${item.teacher}</td>
+                  <td><span class="badge bg-light text-dark border">${item.classroom}</span></td>
                   <td><small class="text-muted">${item.schedule}</small></td>
                   <td>${item.slots}</td>
                   <td style="text-align: right;">
@@ -71,6 +74,7 @@ export async function loadCatalog() {
                       data-code="${item.code}"
                       data-credits="${item.credits}"
                       data-teacher="${item.teacher}"
+                      data-classroom="${item.classroom}"
                       data-schedule="${item.schedule}"
                       ${isFull || isSelected ? 'disabled style="opacity: 0.6; cursor: not-allowed;"' : ''}
                     >
@@ -94,6 +98,7 @@ export async function loadCatalog() {
           const code = btn.getAttribute('data-code');
           const credits = parseInt(btn.getAttribute('data-credits'), 10);
           const teacher = btn.getAttribute('data-teacher');
+          const classroom = btn.getAttribute('data-classroom');
           const schedule = btn.getAttribute('data-schedule');
 
           const currentSelected = JSON.parse(localStorage.getItem('selectedSubjects') || '[]');
@@ -106,7 +111,7 @@ export async function loadCatalog() {
             return;
           }
 
-          currentSelected.push({ sectionId, subjectId, sectionCode, code, name, credits, teacher, schedule });
+          currentSelected.push({ sectionId, subjectId, sectionCode, code, name, credits, teacher, classroom, schedule });
           localStorage.setItem('selectedSubjects', JSON.stringify(currentSelected));
           btn.disabled = true;
           btn.style.opacity = '0.6';
@@ -126,7 +131,8 @@ export async function loadCatalog() {
         const filtered = catalogData.filter((s) =>
           s.name.toLowerCase().includes(val) ||
           s.code.toLowerCase().includes(val) ||
-          s.teacher.toLowerCase().includes(val)
+          s.teacher.toLowerCase().includes(val) ||
+          s.classroom.toLowerCase().includes(val)
         );
         renderSubjects(filtered);
       });

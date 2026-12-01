@@ -147,6 +147,38 @@
           <div class="unah-metric-value" id="profileEnrolledCredits">0 créditos</div>
         </div>
       </div>
+
+      <!-- FORMULARIO PARA ACTUALIZAR PERFIL -->
+      <div class="unah-card">
+        <div class="unah-card-header">
+          <h2 class="unah-card-title">Actualizar Datos Permitidos</h2>
+          <span class="badge bg-light text-muted border">Editable</span>
+        </div>
+        <div id="profileFeedback" class="alert d-none py-2 px-3 small mb-3"></div>
+        <form id="editProfileForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="unah-field-label" for="editFirstName">Nombres</label>
+              <input type="text" id="editFirstName" class="unah-input-box" required>
+            </div>
+            <div class="col-md-6">
+              <label class="unah-field-label" for="editLastName">Apellidos</label>
+              <input type="text" id="editLastName" class="unah-input-box" required>
+            </div>
+            <div class="col-md-6">
+              <label class="unah-field-label" for="editEmail">Correo electrónico</label>
+              <input type="email" id="editEmail" class="unah-input-box" required>
+            </div>
+            <div class="col-md-6">
+              <label class="unah-field-label" for="editCareer">Carrera</label>
+              <input type="text" id="editCareer" class="unah-input-box" required>
+            </div>
+          </div>
+          <div class="mt-3 text-end">
+            <button type="submit" class="btn-unah-gold">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
     </main>
   </div>
 

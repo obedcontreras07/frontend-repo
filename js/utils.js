@@ -1,5 +1,6 @@
 // utils.js – Cliente HTTP real para la API del Sistema Registro UNAH
 export const API_BASE = 'http://localhost:3000/api';
+export const CURRENT_PERIOD = 'II-2026';
 
 export function getToken() {
   return localStorage.getItem('token');
@@ -14,9 +15,19 @@ export function getUser() {
   }
 }
 
-export function requireAuth() {
-  if (!getToken()) {
+export function setUser(user) {
+  if (user) localStorage.setItem('user', JSON.stringify(user));
+}
+
+export function requireAuth(requiredRole = null) {
+  const token = getToken();
+  if (!token) {
     window.location.href = '/login.html';
+    return false;
+  }
+  const user = getUser();
+  if (requiredRole && user?.role && user.role !== requiredRole) {
+    window.location.href = user.role === 'admin' ? '/admin.html' : '/dashboard.html';
     return false;
   }
   return true;
@@ -39,7 +50,6 @@ export function populateHeaderUser() {
   }
 }
 
-// Exponer logout globalmente para botones con onclick="logout()"
 window.logout = logout;
 
 export async function apiFetch(endpoint, options = {}) {
@@ -61,7 +71,7 @@ export async function apiFetch(endpoint, options = {}) {
       ...options,
       headers
     });
-  } catch (networkErr) {
+  } catch {
     const error = new Error('No se pudo conectar con el servidor del backend (http://localhost:3000). Verifica que la API esté ejecutándose.');
     error.isNetworkError = true;
     throw error;
