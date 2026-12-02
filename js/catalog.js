@@ -125,18 +125,39 @@ export async function loadCatalog() {
     renderSubjects(catalogData);
 
     const searchInput = document.getElementById('search');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        const val = e.target.value.toLowerCase().trim();
-        const filtered = catalogData.filter((s) =>
+    const scheduleFilter = document.getElementById('scheduleFilter');
+    const availableOnly = document.getElementById('availableOnly');
+
+    function applyFilters() {
+      const val = (searchInput?.value || '').toLowerCase().trim();
+      const periodTime = scheduleFilter?.value || '';
+      const onlyAvail = Boolean(availableOnly?.checked);
+
+      const filtered = catalogData.filter((s) => {
+        const matchesText =
+          !val ||
           s.name.toLowerCase().includes(val) ||
           s.code.toLowerCase().includes(val) ||
           s.teacher.toLowerCase().includes(val) ||
-          s.classroom.toLowerCase().includes(val)
-        );
-        renderSubjects(filtered);
+          s.classroom.toLowerCase().includes(val);
+
+        const matchesAvail = !onlyAvail || s.enrolledCount < s.capacity;
+
+        let matchesTime = true;
+        if (periodTime === 'morning') {
+          matchesTime = /\b(0[7-9]|1[0-1]):\d{2}/.test(s.schedule);
+        } else if (periodTime === 'afternoon') {
+          matchesTime = /\b(1[2-9]|2[0-3]):\d{2}/.test(s.schedule);
+        }
+
+        return matchesText && matchesAvail && matchesTime;
       });
+      renderSubjects(filtered);
     }
+
+    searchInput?.addEventListener('input', applyFilters);
+    scheduleFilter?.addEventListener('change', applyFilters);
+    availableOnly?.addEventListener('change', applyFilters);
   } catch (err) {
     console.error(err);
     container.innerHTML = `

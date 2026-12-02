@@ -72,18 +72,30 @@ function renderOccupancy(items) {
   el.innerHTML = `
     <div class="table-responsive">
       <table class="unah-table">
-        <thead><tr><th>Código</th><th>Asignatura</th><th>Sección</th><th>Matriculados / Cupo</th><th>Disponibles</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Código</th><th>Asignatura</th><th>Sección</th><th>Ocupación Visual</th><th>Disponibles</th><th>Estado</th></tr></thead>
         <tbody>
-          ${items.map((s) => `
+          ${items.map((s) => {
+            const pct = s.capacity ? Math.min(100, Math.round((s.enrolledCount / s.capacity) * 100)) : 0;
+            const barColor = pct >= 90 ? '#dc2626' : pct >= 70 ? '#fdb913' : '#16a34a';
+            return `
             <tr>
               <td><span class="badge bg-light text-dark border font-monospace">${s.subject?.code || ''}</span></td>
               <td><strong>${s.subject?.name || ''}</strong></td>
               <td>${s.sectionCode}</td>
-              <td>${s.enrolledCount} / ${s.capacity}</td>
+              <td style="min-width: 170px;">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span>${s.enrolledCount} / ${s.capacity}</span>
+                  <strong>${pct}%</strong>
+                </div>
+                <div style="height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
+                  <div style="width: ${pct}%; height: 100%; background: ${barColor}; transition: width 0.3s ease;"></div>
+                </div>
+              </td>
               <td>${s.available}</td>
               <td><span class="badge ${s.status === 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${s.status}</span></td>
             </tr>
-          `).join('')}
+          `;
+          }).join('')}
         </tbody>
       </table>
     </div>
@@ -97,7 +109,25 @@ function renderDemand(items) {
     el.innerHTML = '<div class="text-muted small">Sin datos de demanda.</div>';
     return;
   }
+  const maxEnrolled = Math.max(1, ...items.map((d) => d.enrolledCount || 0));
   el.innerHTML = `
+    <div class="mb-4 p-3 rounded border bg-light">
+      <div class="unah-metric-label mb-2">Gráfico Comparativo de Demanda por Asignatura</div>
+      ${items.map((d) => {
+        const widthPct = Math.round(((d.enrolledCount || 0) / maxEnrolled) * 100);
+        return `
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span><strong>${d.subject?.code || ''}</strong> — ${d.subject?.name || ''}</span>
+            <span class="fw-bold">${d.enrolledCount} / ${d.capacity} cupos</span>
+          </div>
+          <div style="height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden;">
+            <div style="width: ${widthPct}%; height: 100%; background: linear-gradient(90deg, #002244 0%, #164e8d 70%, #fdb913 100%);"></div>
+          </div>
+        </div>
+      `;
+      }).join('')}
+    </div>
     <div class="table-responsive">
       <table class="unah-table">
         <thead><tr><th>Código</th><th>Asignatura</th><th>Secciones</th><th>Total Matriculados</th><th>Capacidad Total</th></tr></thead>

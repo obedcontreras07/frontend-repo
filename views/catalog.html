@@ -84,8 +84,25 @@
           <span class="badge bg-primary-subtle text-primary border">Período Activo</span>
         </div>
         
-        <div class="mb-4">
-          <input type="text" id="search" class="unah-input-box" placeholder="Buscar por código (ej. INF-310), nombre o docente...">
+        <div class="row g-3 align-items-center mb-4">
+          <div class="col-md-6">
+            <input type="text" id="search" class="unah-input-box" placeholder="Buscar por código (ej. INF-310), nombre, docente o aula...">
+          </div>
+          <div class="col-md-3">
+            <select id="scheduleFilter" class="unah-input-box">
+              <option value="">Todos los horarios</option>
+              <option value="morning">Mañana (07:00 - 12:00)</option>
+              <option value="afternoon">Tarde (12:00 - 18:00)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="availableOnly">
+              <label class="form-check-label small fw-semibold text-dark" for="availableOnly">
+                Solo con cupos disponibles
+              </label>
+            </div>
+          </div>
         </div>
 
         <div id="catalogContainer">
