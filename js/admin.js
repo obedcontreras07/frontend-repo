@@ -1,6 +1,10 @@
 // js/admin.js
-// Panel administrativo conectado a /api/admin/*
+// Panel administrativo completo conectado a /api/admin/*
 import { apiFetch, populateHeaderUser, requireAuth } from './utils.js';
+
+let cachedSubjects = [];
+let cachedSections = [];
+let cachedPeriods = [];
 
 function showFeedback(message, type = 'success') {
   const el = document.getElementById('adminFeedback');
@@ -8,6 +12,20 @@ function showFeedback(message, type = 'success') {
   el.className = `alert alert-${type} py-2 px-3 small mb-3`;
   el.textContent = message;
   setTimeout(() => el.classList.add('d-none'), 4500);
+}
+
+function toLocalInputValue(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatDateTime(isoStr) {
+  if (!isoStr) return 'Sin límite';
+  const d = new Date(isoStr);
+  return Number.isNaN(d.getTime()) ? 'Sin límite' : d.toLocaleString('es-HN');
 }
 
 function setupTabs() {
@@ -37,24 +55,25 @@ async function loadAllAdminData() {
       apiFetch('/admin/reports/demand')
     ]);
 
-    const subjects = subjectsResp.data || [];
-    const sections = sectionsResp.data || [];
-    const periods = periodsResp.data || [];
+    cachedSubjects = subjectsResp.data || [];
+    cachedSections = sectionsResp.data || [];
+    cachedPeriods = periodsResp.data || [];
     const students = studentsResp.data || [];
     const enrollments = enrollmentsResp.data || [];
     const occupancy = occupancyResp.data || [];
     const demand = demandResp.data || [];
 
     document.getElementById('statStudents').textContent = students.length;
-    document.getElementById('statSubjects').textContent = subjects.length;
-    document.getElementById('statSections').textContent = sections.length;
+    document.getElementById('statSubjects').textContent = cachedSubjects.length;
+    document.getElementById('statSections').textContent = cachedSections.length;
     document.getElementById('statEnrollments').textContent = enrollments.length;
 
     renderOccupancy(occupancy);
     renderDemand(demand);
-    renderSubjects(subjects);
-    renderSections(sections, subjects, periods);
-    renderPeriods(periods);
+    renderPrerequisiteCheckboxes();
+    renderSubjects(cachedSubjects);
+    renderSections(cachedSections, cachedSubjects, cachedPeriods);
+    renderPeriods(cachedPeriods);
     renderStudents(students);
     renderEnrollments(enrollments);
   } catch (err) {
@@ -147,31 +166,81 @@ function renderDemand(items) {
   `;
 }
 
+function renderPrerequisiteCheckboxes(selectedIds = [], excludeId = '') {
+  const box = document.getElementById('subPrereqsBox');
+  if (!box) return;
+  const available = cachedSubjects.filter((s) => s._id !== excludeId);
+  if (!available.length) {
+    box.innerHTML = '<span class="text-muted">No hay otras asignaturas registradas.</span>';
+    return;
+  }
+  const selectedSet = new Set((selectedIds || []).map(String));
+  box.innerHTML = available.map((s) => `
+    <label class="form-check-label d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+      <input type="checkbox" class="form-check-input sub-prereq-chk" value="${s._id}" ${selectedSet.has(String(s._id)) ? 'checked' : ''}>
+      <span>${s.code} - ${s.name}</span>
+    </label>
+  `).join('');
+}
+
+function resetSubjectForm() {
+  document.getElementById('subEditId').value = '';
+  document.getElementById('createSubjectForm').reset();
+  document.getElementById('subCredits').value = 4;
+  document.getElementById('subjectFormTitle').textContent = 'Nueva Asignatura';
+  document.getElementById('subSubmitBtn').textContent = 'Crear';
+  document.getElementById('cancelSubEditBtn').classList.add('d-none');
+  renderPrerequisiteCheckboxes();
+}
+
 function renderSubjects(subjects) {
   const el = document.getElementById('adminSubjectsContainer');
   if (!el) return;
+  const codeById = Object.fromEntries(subjects.map((s) => [String(s._id), s.code]));
+
   el.innerHTML = `
     <div class="table-responsive">
       <table class="unah-table">
-        <thead><tr><th>Código</th><th>Asignatura</th><th>Créditos</th><th>Estado</th><th style="text-align:right;">Acción</th></tr></thead>
+        <thead><tr><th>Código</th><th>Asignatura</th><th>Créditos</th><th>Prerrequisitos</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
         <tbody>
-          ${subjects.map((sub) => `
+          ${subjects.map((sub) => {
+            const prereqCodes = (sub.prerequisiteIds || []).map((id) => codeById[String(id)] || id).join(', ') || 'Ninguno';
+            return `
             <tr>
               <td><span class="badge bg-light text-dark border font-monospace">${sub.code}</span></td>
               <td><strong>${sub.name}</strong></td>
               <td>${sub.credits} UV</td>
+              <td><small class="text-muted">${prereqCodes}</small></td>
               <td><span class="badge ${sub.status === 'active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${sub.status}</span></td>
-              <td style="text-align:right;">
+              <td style="text-align:right; white-space: nowrap;">
+                <button class="btn-unah-outline btn-edit-sub me-1" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-id="${sub._id}">Editar</button>
                 ${sub.status === 'active'
                   ? `<button class="btn-unah-danger btn-deact-sub" data-id="${sub._id}">Desactivar</button>`
-                  : '<span class="text-muted small">Inactiva</span>'}
+                  : `<button class="btn-unah-blue btn-react-sub" style="padding:0.35rem 0.85rem; font-size:0.8rem;" data-id="${sub._id}">Reactivar</button>`}
               </td>
             </tr>
-          `).join('')}
+          `;
+          }).join('')}
         </tbody>
       </table>
     </div>
   `;
+
+  el.querySelectorAll('.btn-edit-sub').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sub = cachedSubjects.find((s) => s._id === btn.getAttribute('data-id'));
+      if (!sub) return;
+      document.getElementById('subEditId').value = sub._id;
+      document.getElementById('subCode').value = sub.code;
+      document.getElementById('subName').value = sub.name;
+      document.getElementById('subCredits').value = sub.credits;
+      document.getElementById('subjectFormTitle').textContent = `Editando: ${sub.code}`;
+      document.getElementById('subSubmitBtn').textContent = 'Guardar';
+      document.getElementById('cancelSubEditBtn').classList.remove('d-none');
+      renderPrerequisiteCheckboxes(sub.prerequisiteIds || [], sub._id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
 
   el.querySelectorAll('.btn-deact-sub').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -184,6 +253,30 @@ function renderSubjects(subjects) {
       }
     });
   });
+
+  el.querySelectorAll('.btn-react-sub').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await apiFetch(`/admin/subjects/${btn.getAttribute('data-id')}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: 'active' })
+        });
+        showFeedback('Asignatura reactivada.');
+        loadAllAdminData();
+      } catch (err) {
+        showFeedback(err.message, 'danger');
+      }
+    });
+  });
+}
+
+function resetSectionForm() {
+  document.getElementById('secEditId').value = '';
+  document.getElementById('createSectionForm').reset();
+  document.getElementById('secCapacity').value = 30;
+  document.getElementById('sectionFormTitle').textContent = 'Abrir Nueva Sección';
+  document.getElementById('secSubmitBtn').textContent = 'Crear Sección';
+  document.getElementById('cancelSecEditBtn').classList.add('d-none');
 }
 
 function renderSections(sections, subjects, periods) {
@@ -204,7 +297,7 @@ function renderSections(sections, subjects, periods) {
   el.innerHTML = `
     <div class="table-responsive">
       <table class="unah-table">
-        <thead><tr><th>Asignatura</th><th>Sección</th><th>Docente</th><th>Aula</th><th>Horario</th><th>Cupos</th><th>Estado</th><th style="text-align:right;">Acción</th></tr></thead>
+        <thead><tr><th>Asignatura</th><th>Sección</th><th>Docente</th><th>Aula</th><th>Horario</th><th>Cupos</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
         <tbody>
           ${sections.map((sec) => `
             <tr>
@@ -215,10 +308,11 @@ function renderSections(sections, subjects, periods) {
               <td><small class="text-muted">${Array.isArray(sec.schedule) ? sec.schedule.join(', ') : ''}</small></td>
               <td>${sec.enrolledCount} / ${sec.capacity}</td>
               <td><span class="badge ${sec.status === 'active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${sec.status}</span></td>
-              <td style="text-align:right;">
+              <td style="text-align:right; white-space: nowrap;">
+                <button class="btn-unah-outline btn-edit-sec me-1" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-id="${sec._id}">Editar</button>
                 ${sec.status === 'active'
                   ? `<button class="btn-unah-danger btn-deact-sec" data-id="${sec._id}">Desactivar</button>`
-                  : '<span class="text-muted small">Inactiva</span>'}
+                  : `<button class="btn-unah-blue btn-react-sec" style="padding:0.35rem 0.85rem; font-size:0.8rem;" data-id="${sec._id}">Reactivar</button>`}
               </td>
             </tr>
           `).join('')}
@@ -227,11 +321,45 @@ function renderSections(sections, subjects, periods) {
     </div>
   `;
 
+  el.querySelectorAll('.btn-edit-sec').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sec = cachedSections.find((s) => s._id === btn.getAttribute('data-id'));
+      if (!sec) return;
+      document.getElementById('secEditId').value = sec._id;
+      if (sec.subject?._id) document.getElementById('secSubject').value = sec.subject._id;
+      if (sec.period?._id) document.getElementById('secPeriod').value = sec.period._id;
+      document.getElementById('secCode').value = sec.sectionCode;
+      document.getElementById('secClassroom').value = sec.classroom || '';
+      document.getElementById('secTeacher').value = sec.teacherName || '';
+      document.getElementById('secSchedule').value = Array.isArray(sec.schedule) ? sec.schedule.join(', ') : '';
+      document.getElementById('secCapacity').value = sec.capacity;
+      document.getElementById('sectionFormTitle').textContent = `Editando Sección: ${sec.subject?.code || ''} (${sec.sectionCode})`;
+      document.getElementById('secSubmitBtn').textContent = 'Guardar Cambios';
+      document.getElementById('cancelSecEditBtn').classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
   el.querySelectorAll('.btn-deact-sec').forEach((btn) => {
     btn.addEventListener('click', async () => {
       try {
         await apiFetch(`/admin/sections/${btn.getAttribute('data-id')}/deactivate`, { method: 'PATCH' });
         showFeedback('Sección desactivada.');
+        loadAllAdminData();
+      } catch (err) {
+        showFeedback(err.message, 'danger');
+      }
+    });
+  });
+
+  el.querySelectorAll('.btn-react-sec').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await apiFetch(`/admin/sections/${btn.getAttribute('data-id')}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: 'active' })
+        });
+        showFeedback('Sección reactivada.');
         loadAllAdminData();
       } catch (err) {
         showFeedback(err.message, 'danger');
@@ -246,19 +374,39 @@ function renderPeriods(periods) {
   el.innerHTML = `
     <div class="table-responsive">
       <table class="unah-table">
-        <thead><tr><th>Código</th><th>Estado</th><th>Máx. Créditos</th></tr></thead>
+        <thead><tr><th>Código</th><th>Estado</th><th>Máx. Créditos</th><th>Inicio Matrícula</th><th>Cierre Matrícula</th><th>Límite Retiro</th><th style="text-align:right;">Acción</th></tr></thead>
         <tbody>
           ${periods.map((p) => `
             <tr>
               <td><strong>${p.code}</strong></td>
               <td><span class="badge ${p.status === 'open' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${p.status}</span></td>
               <td>${p.maxCredits || 18} UV</td>
+              <td><small class="text-muted">${formatDateTime(p.enrollmentStart)}</small></td>
+              <td><small class="text-muted">${formatDateTime(p.enrollmentEnd)}</small></td>
+              <td><small class="text-muted">${formatDateTime(p.withdrawalDeadline)}</small></td>
+              <td style="text-align:right;">
+                <button class="btn-unah-outline btn-load-period" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-code="${p.code}">Editar</button>
+              </td>
             </tr>
           `).join('')}
         </tbody>
       </table>
     </div>
   `;
+
+  el.querySelectorAll('.btn-load-period').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = cachedPeriods.find((item) => item.code === btn.getAttribute('data-code'));
+      if (!p) return;
+      document.getElementById('perCode').value = p.code;
+      document.getElementById('perStatus').value = p.status;
+      document.getElementById('perMaxCredits').value = p.maxCredits || 18;
+      document.getElementById('perEnrollStart').value = toLocalInputValue(p.enrollmentStart);
+      document.getElementById('perEnrollEnd').value = toLocalInputValue(p.enrollmentEnd);
+      document.getElementById('perWithdrawDeadline').value = toLocalInputValue(p.withdrawalDeadline);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
 }
 
 function renderStudents(students) {
@@ -267,7 +415,7 @@ function renderStudents(students) {
   el.innerHTML = `
     <div class="table-responsive">
       <table class="unah-table">
-        <thead><tr><th>Cuenta</th><th>Nombre</th><th>Correo</th><th>Carrera</th></tr></thead>
+        <thead><tr><th>Cuenta</th><th>Nombre</th><th>Correo</th><th>Carrera</th><th style="text-align:right;">Prerrequisitos</th></tr></thead>
         <tbody>
           ${students.map((st) => `
             <tr>
@@ -275,12 +423,35 @@ function renderStudents(students) {
               <td><strong>${st.firstName} ${st.lastName}</strong></td>
               <td>${st.email}</td>
               <td>${st.career}</td>
+              <td style="text-align:right;">
+                <button class="btn-unah-outline btn-approved-sub" style="padding:0.35rem 0.85rem; font-size:0.8rem;" data-id="${st._id}" data-name="${st.firstName} ${st.lastName}">
+                  Asignaturas aprobadas
+                </button>
+              </td>
             </tr>
           `).join('')}
         </tbody>
       </table>
     </div>
   `;
+
+  el.querySelectorAll('.btn-approved-sub').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const studentId = btn.getAttribute('data-id');
+      const studentName = btn.getAttribute('data-name');
+      document.getElementById('approvedStudentId').value = studentId;
+      document.getElementById('approvedStudentTitle').textContent = `Asignaturas Aprobadas — ${studentName}`;
+      const box = document.getElementById('approvedCheckboxesBox');
+      box.innerHTML = cachedSubjects.map((s) => `
+        <label class="form-check-label d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+          <input type="checkbox" class="form-check-input approved-sub-chk" value="${s._id}">
+          <span><strong>${s.code}</strong> - ${s.name}</span>
+        </label>
+      `).join('');
+      document.getElementById('approvedSubjectsCard').classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
 }
 
 function renderEnrollments(enrollments) {
@@ -310,19 +481,29 @@ function renderEnrollments(enrollments) {
 }
 
 function setupForms() {
+  document.getElementById('cancelSubEditBtn')?.addEventListener('click', resetSubjectForm);
+  document.getElementById('cancelSecEditBtn')?.addEventListener('click', resetSectionForm);
+  document.getElementById('closeApprovedBtn')?.addEventListener('click', () => {
+    document.getElementById('approvedSubjectsCard').classList.add('d-none');
+  });
+
   document.getElementById('createSubjectForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const editId = document.getElementById('subEditId').value;
+    const prerequisiteIds = Array.from(document.querySelectorAll('.sub-prereq-chk:checked')).map((chk) => chk.value);
+    const payload = {
+      code: document.getElementById('subCode').value.trim(),
+      name: document.getElementById('subName').value.trim(),
+      credits: Number(document.getElementById('subCredits').value),
+      prerequisiteIds
+    };
     try {
-      await apiFetch('/admin/subjects', {
-        method: 'POST',
-        body: JSON.stringify({
-          code: document.getElementById('subCode').value.trim(),
-          name: document.getElementById('subName').value.trim(),
-          credits: Number(document.getElementById('subCredits').value)
-        })
+      await apiFetch(editId ? `/admin/subjects/${editId}` : '/admin/subjects', {
+        method: editId ? 'PUT' : 'POST',
+        body: JSON.stringify(payload)
       });
-      e.target.reset();
-      showFeedback('Asignatura creada correctamente.');
+      resetSubjectForm();
+      showFeedback(editId ? 'Asignatura actualizada correctamente.' : 'Asignatura creada correctamente.');
       loadAllAdminData();
     } catch (err) {
       showFeedback(err.message, 'danger');
@@ -331,23 +512,25 @@ function setupForms() {
 
   document.getElementById('createSectionForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const editId = document.getElementById('secEditId').value;
     const scheduleRaw = document.getElementById('secSchedule').value;
     const schedule = scheduleRaw.split(',').map((s) => s.trim()).filter(Boolean);
+    const payload = {
+      subject: document.getElementById('secSubject').value,
+      period: document.getElementById('secPeriod').value,
+      sectionCode: document.getElementById('secCode').value.trim(),
+      classroom: document.getElementById('secClassroom').value.trim(),
+      teacherName: document.getElementById('secTeacher').value.trim(),
+      schedule,
+      capacity: Number(document.getElementById('secCapacity').value)
+    };
     try {
-      await apiFetch('/admin/sections', {
-        method: 'POST',
-        body: JSON.stringify({
-          subject: document.getElementById('secSubject').value,
-          period: document.getElementById('secPeriod').value,
-          sectionCode: document.getElementById('secCode').value.trim(),
-          classroom: document.getElementById('secClassroom').value.trim(),
-          teacherName: document.getElementById('secTeacher').value.trim(),
-          schedule,
-          capacity: Number(document.getElementById('secCapacity').value)
-        })
+      await apiFetch(editId ? `/admin/sections/${editId}` : '/admin/sections', {
+        method: editId ? 'PUT' : 'POST',
+        body: JSON.stringify(payload)
       });
-      e.target.reset();
-      showFeedback('Sección creada correctamente.');
+      resetSectionForm();
+      showFeedback(editId ? 'Sección actualizada correctamente.' : 'Sección creada correctamente.');
       loadAllAdminData();
     } catch (err) {
       showFeedback(err.message, 'danger');
@@ -356,16 +539,37 @@ function setupForms() {
 
   document.getElementById('periodForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const toIsoOrNull = (val) => (val ? new Date(val).toISOString() : null);
     try {
       await apiFetch('/admin/period', {
         method: 'PUT',
         body: JSON.stringify({
           code: document.getElementById('perCode').value.trim(),
           status: document.getElementById('perStatus').value,
-          maxCredits: Number(document.getElementById('perMaxCredits').value)
+          maxCredits: Number(document.getElementById('perMaxCredits').value),
+          enrollmentStart: toIsoOrNull(document.getElementById('perEnrollStart').value),
+          enrollmentEnd: toIsoOrNull(document.getElementById('perEnrollEnd').value),
+          withdrawalDeadline: toIsoOrNull(document.getElementById('perWithdrawDeadline').value)
         })
       });
       showFeedback('Período actualizado correctamente.');
+      loadAllAdminData();
+    } catch (err) {
+      showFeedback(err.message, 'danger');
+    }
+  });
+
+  document.getElementById('approvedSubjectsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const studentId = document.getElementById('approvedStudentId').value;
+    const subjectIds = Array.from(document.querySelectorAll('.approved-sub-chk:checked')).map((chk) => chk.value);
+    try {
+      await apiFetch(`/admin/students/${studentId}/completed-subjects`, {
+        method: 'PUT',
+        body: JSON.stringify({ subjectIds })
+      });
+      document.getElementById('approvedSubjectsCard').classList.add('d-none');
+      showFeedback('Asignaturas aprobadas actualizadas para validación de prerrequisitos.');
       loadAllAdminData();
     } catch (err) {
       showFeedback(err.message, 'danger');

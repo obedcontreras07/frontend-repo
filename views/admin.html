@@ -47,7 +47,7 @@
     <main class="unah-main">
       <div class="unah-page-header">
         <h1 class="unah-title">Administración Académica</h1>
-        <p class="unah-subtitle">Gestión de asignaturas, secciones, períodos, cupos y reportes institucionales.</p>
+        <p class="unah-subtitle">Gestión de asignaturas, secciones, prerrequisitos, períodos, cupos y reportes institucionales.</p>
       </div>
 
       <div id="adminFeedback" class="alert d-none py-2 px-3 small mb-3"></div>
@@ -95,9 +95,11 @@
       <section id="tab-asignaturas" class="admin-tab d-none">
         <div class="unah-card">
           <div class="unah-card-header">
-            <h2 class="unah-card-title">Nueva Asignatura</h2>
+            <h2 class="unah-card-title" id="subjectFormTitle">Nueva Asignatura</h2>
+            <button type="button" id="cancelSubEditBtn" class="btn-unah-outline d-none" style="padding: 0.3rem 0.9rem; font-size: 0.8rem;">Cancelar edición</button>
           </div>
           <form id="createSubjectForm" class="row g-3">
+            <input type="hidden" id="subEditId">
             <div class="col-md-3">
               <label class="unah-field-label" for="subCode">Código</label>
               <input type="text" id="subCode" class="unah-input-box" placeholder="Ej: INF-410" required>
@@ -111,7 +113,13 @@
               <input type="number" id="subCredits" class="unah-input-box" min="1" max="10" value="4" required>
             </div>
             <div class="col-md-2 d-flex align-items-end">
-              <button type="submit" class="btn-unah-gold w-100 justify-content-center">Crear</button>
+              <button type="submit" id="subSubmitBtn" class="btn-unah-gold w-100 justify-content-center">Crear</button>
+            </div>
+            <div class="col-12">
+              <label class="unah-field-label">Prerrequisitos (opcional)</label>
+              <div id="subPrereqsBox" class="d-flex flex-wrap gap-3 p-2 border rounded bg-light small">
+                <span class="text-muted">Cargando asignaturas...</span>
+              </div>
             </div>
           </form>
         </div>
@@ -128,9 +136,11 @@
       <section id="tab-secciones" class="admin-tab d-none">
         <div class="unah-card">
           <div class="unah-card-header">
-            <h2 class="unah-card-title">Abrir Nueva Sección</h2>
+            <h2 class="unah-card-title" id="sectionFormTitle">Abrir Nueva Sección</h2>
+            <button type="button" id="cancelSecEditBtn" class="btn-unah-outline d-none" style="padding: 0.3rem 0.9rem; font-size: 0.8rem;">Cancelar edición</button>
           </div>
           <form id="createSectionForm" class="row g-3">
+            <input type="hidden" id="secEditId">
             <div class="col-md-4">
               <label class="unah-field-label" for="secSubject">Asignatura</label>
               <select id="secSubject" class="unah-input-box" required></select>
@@ -160,7 +170,7 @@
               <input type="number" id="secCapacity" class="unah-input-box" min="1" value="30" required>
             </div>
             <div class="col-12 text-end">
-              <button type="submit" class="btn-unah-gold">Crear Sección</button>
+              <button type="submit" id="secSubmitBtn" class="btn-unah-gold">Crear Sección</button>
             </div>
           </form>
         </div>
@@ -180,23 +190,35 @@
             <h2 class="unah-card-title">Configurar / Abrir Período Académico</h2>
           </div>
           <form id="periodForm" class="row g-3">
-            <div class="col-md-3">
+            <div class="col-md-4">
               <label class="unah-field-label" for="perCode">Código Período</label>
               <input type="text" id="perCode" class="unah-input-box" value="II-2026" required>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
               <label class="unah-field-label" for="perStatus">Estado</label>
               <select id="perStatus" class="unah-input-box" required>
                 <option value="open">Abierto (open)</option>
                 <option value="closed">Cerrado (closed)</option>
               </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
               <label class="unah-field-label" for="perMaxCredits">Máx. Créditos</label>
               <input type="number" id="perMaxCredits" class="unah-input-box" min="1" value="18" required>
             </div>
-            <div class="col-md-3 d-flex align-items-end">
-              <button type="submit" class="btn-unah-gold w-100 justify-content-center">Guardar Período</button>
+            <div class="col-md-4">
+              <label class="unah-field-label" for="perEnrollStart">Inicio de Matrícula (opcional)</label>
+              <input type="datetime-local" id="perEnrollStart" class="unah-input-box">
+            </div>
+            <div class="col-md-4">
+              <label class="unah-field-label" for="perEnrollEnd">Cierre de Matrícula (opcional)</label>
+              <input type="datetime-local" id="perEnrollEnd" class="unah-input-box">
+            </div>
+            <div class="col-md-4">
+              <label class="unah-field-label" for="perWithdrawDeadline">Límite de Retiro (opcional)</label>
+              <input type="datetime-local" id="perWithdrawDeadline" class="unah-input-box">
+            </div>
+            <div class="col-12 text-end">
+              <button type="submit" class="btn-unah-gold">Guardar Período</button>
             </div>
           </form>
         </div>
@@ -211,6 +233,20 @@
 
       <!-- TAB: ESTUDIANTES Y MATRÍCULAS -->
       <section id="tab-estudiantes" class="admin-tab d-none">
+        <div id="approvedSubjectsCard" class="unah-card d-none">
+          <div class="unah-card-header">
+            <h2 class="unah-card-title" id="approvedStudentTitle">Asignaturas Aprobadas</h2>
+            <button type="button" id="closeApprovedBtn" class="btn-unah-outline" style="padding: 0.3rem 0.9rem; font-size: 0.8rem;">Cerrar</button>
+          </div>
+          <form id="approvedSubjectsForm">
+            <input type="hidden" id="approvedStudentId">
+            <div id="approvedCheckboxesBox" class="d-flex flex-wrap gap-3 p-3 border rounded bg-light mb-3"></div>
+            <div class="text-end">
+              <button type="submit" class="btn-unah-gold">Guardar Asignaturas Aprobadas</button>
+            </div>
+          </form>
+        </div>
+
         <div class="unah-card">
           <div class="unah-card-header">
             <h2 class="unah-card-title">Estudiantes Registrados</h2>
