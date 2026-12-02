@@ -250,8 +250,9 @@ h1, h2, h3, h4, .brand-title, .unah-title {
    ======================================================== */
 .unah-main {
   flex: 1;
-  padding: 2.25rem 3rem;
-  max-width: 1140px;
+  min-width: 0;
+  padding: 2rem 2.25rem;
+  max-width: 1180px;
 }
 
 .unah-page-header {
@@ -404,19 +405,20 @@ h1, h2, h3, h4, .brand-title, .unah-title {
 
 .unah-table th {
   text-align: left;
-  padding: 0.9rem 1rem;
-  font-size: 0.75rem;
+  padding: 0.85rem 0.7rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--unah-blue-dark);
   background-color: var(--unah-bg);
   border-bottom: 2px solid var(--unah-gold);
   font-family: 'Montserrat', sans-serif;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .unah-table td {
-  padding: 1rem;
+  padding: 0.85rem 0.7rem;
   border-bottom: 1px solid #eef2f6;
   vertical-align: middle;
 }
@@ -440,6 +442,7 @@ h1, h2, h3, h4, .brand-title, .unah-title {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  white-space: nowrap;
   box-shadow: 0 2px 8px rgba(253, 185, 19, 0.35);
 }
 
