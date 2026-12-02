@@ -80,10 +80,7 @@ export function initLoginForm() {
 
       const actualRole = resp.user?.role || 'student';
       if (expectedRole !== actualRole) {
-        const msg = actualRole === 'admin'
-          ? 'Esta cuenta es de Administrador. Selecciona la pestaña "Administrador" para ingresar.'
-          : 'Esta cuenta es de Estudiante. Selecciona la pestaña "Estudiante" para ingresar.';
-        throw new Error(msg);
+        throw new Error('Credenciales inválidas');
       }
 
       localStorage.setItem('token', resp.token);
