@@ -201,16 +201,19 @@ function renderSubjects(subjects) {
   el.innerHTML = `
     <div class="table-responsive">
       <table class="unah-table">
-        <thead><tr><th>Código</th><th>Asignatura</th><th>Créditos</th><th>Prerrequisitos</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
+        <thead><tr><th>Código</th><th>Asignatura</th><th>Período del plan</th><th>Créditos</th><th>Prerrequisitos</th><th>Estado</th><th style="text-align:right;">Acciones</th></tr></thead>
         <tbody>
           ${subjects.map((sub) => {
-            const prereqCodes = (sub.prerequisiteIds || []).map((id) => codeById[String(id)] || id).join(', ') || 'Ninguno';
+            const required = (sub.prerequisiteIds || []).map((id) => codeById[String(id)] || id);
+            const alternatives = (sub.prerequisiteGroups || []).map((group) => group.map((id) => codeById[String(id)] || id).join(' o '));
+            const prereqCodes = [...required, ...alternatives].join(', ') || sub.requirementsNote || 'Ninguno';
             return `
             <tr>
               <td><span class="badge bg-light text-dark border font-monospace">${sub.code}</span></td>
-              <td><strong>${sub.name}</strong></td>
+              <td><strong>${sub.name}</strong>${sub.isElective ? '<div><small class="text-muted">Espacio electivo/optativo</small></div>' : ''}</td>
+              <td>${sub.curriculumPeriod ? `${sub.curriculumPeriod}°` : '—'}</td>
               <td>${sub.credits} UV</td>
-              <td><small class="text-muted">${prereqCodes}</small></td>
+              <td><small class="text-muted">${prereqCodes}</small>${sub.requirementsNote && prereqCodes !== sub.requirementsNote ? `<div><small class="text-muted">${sub.requirementsNote}</small></div>` : ''}</td>
               <td><span class="badge ${sub.status === 'active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${sub.status}</span></td>
               <td style="text-align:right; white-space: nowrap;">
                 <button class="btn-unah-outline btn-edit-sub me-1" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-id="${sub._id}">Editar</button>
