@@ -1,54 +1,25 @@
-# Frontend — Sistema Integral de Matrícula Universitaria (UNAH | DIPP)
+# Frontend — Sistema de Matrícula
 
-Interfaz web institucional responsive construida con **HTML5, CSS3, Bootstrap 5 y JavaScript Vanilla (ES Modules)**, conectada a la API REST del backend (`http://localhost:3000/api`).
+Aplicación académica no oficial para demostración. Utiliza únicamente datos ficticios; no ingreses información personal ni credenciales institucionales reales.
 
----
+## Desarrollo local
 
-## 📂 Estructura del proyecto
+Requiere Node.js 20 o compatible.
 
-```text
-frontend/
-├─ server.js              # Servidor estático Node.js (puerto 5173)
-├─ package.json           # Script npm run dev
-├─ assets/
-│  └─ puma_unah.jpg       # Mascota institucional UNAH
-├─ css/
-│  └─ custom.css          # Identidad visual UNAH (#002244 y #fdb913)
-├─ views/
-│  ├─ login.html          # Acceso con selector Estudiante / Administrador
-│  ├─ register.html       # Registro de nuevo expediente estudiantil
-│  ├─ dashboard.html      # Panel del estudiante (créditos y clases)
-│  ├─ catalog.html        # Oferta académica (búsqueda, aula, cupos)
-│  ├─ selection.html      # Mi matrícula (confirmación y retiro)
-│  ├─ history.html        # Comprobante oficial (PDF) e historial real
-│  ├─ profile.html        # Perfil del estudiante y edición de datos
-│  └─ admin.html          # Panel de Administración Académica (rol admin)
-└─ js/
-   ├─ utils.js            # Cliente HTTP apiFetch, sesión JWT y roles
-   ├─ auth.js             # Login por rol, registro y logout
-   ├─ catalog.js          # Carga de secciones reales (GET /api/sections)
-   ├─ dashboard.js        # Consulta de matrícula vigente (GET /api/enroll/me)
-   ├─ selection.js        # Confirmación (POST /api/enroll) y retiro
-   ├─ history.js          # Comprobante e historial de movimientos
-   ├─ profile.js          # Consulta y actualización (GET/PATCH /api/auth/me)
-   └─ admin.js            # Gestión de asignaturas, secciones, períodos y reportes
+```bash
+npm run dev
 ```
 
----
+Abre `http://localhost:5173`. En localhost, la aplicación usa `http://localhost:3000/api`.
 
-## 🚀 Cómo ejecutar en local
+## Compilar y desplegar en GitHub Pages
 
-1. Asegúrate de tener el **backend** corriendo en `http://localhost:3000` (con MongoDB activo y `npm run seed` ejecutado).
-2. Inicia el servidor del frontend:
-   ```powershell
-   cd frontend
-   npm run dev
-   ```
-3. Abre en tu navegador: `http://localhost:5173/login.html`.
+```bash
+npm run build
+```
 
----
+La compilación genera `dist/`, con las páginas HTML en la raíz y los directorios `js`, `css` y `assets`. Las rutas estáticas e internas se adaptan a `/frontend-repo/`, conservando intactas las rutas REST. En producción se conecta a `https://registro-unah-backend.onrender.com/api`.
 
-## 🔐 Credenciales de demostración (`npm run seed`)
+El workflow `.github/workflows/pages.yml` compila y despliega `dist` desde `main`. En la configuración del repositorio, selecciona **Settings → Pages → Build and deployment → GitHub Actions**.
 
-- **Estudiante:** Cuenta `20260000000` | Contraseña `Estudiante123!`
-- **Administrador:** Usuario `admin` | Contraseña `Admin123!`
+URL del sitio: <https://obedcontreras07.github.io/frontend-repo/>.

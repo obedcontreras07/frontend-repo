@@ -163,7 +163,7 @@ export async function loadCatalog() {
     container.innerHTML = `
       <div class="alert alert-warning mb-0">
         <strong>No se pudo cargar la oferta académica.</strong><br>
-        <span class="small">${err.message || 'Verifica que el servidor backend esté activo en http://localhost:3000.'}</span>
+        <span class="small">${err.message || 'No se pudo cargar la oferta académica. Intenta de nuevo más tarde.'}</span>
       </div>
     `;
   }
