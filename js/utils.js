@@ -1,5 +1,8 @@
 // utils.js – Cliente HTTP real para la API del Sistema Registro UNAH
-export const API_BASE = 'http://localhost:3000/api';
+const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+export const API_BASE = isLocal
+  ? 'http://localhost:3000/api'
+  : 'https://registro-unah-backend.onrender.com/api';
 export const CURRENT_PERIOD = 'II-2026';
 
 export function getToken() {
@@ -72,7 +75,9 @@ export async function apiFetch(endpoint, options = {}) {
       headers
     });
   } catch {
-    const error = new Error('No se pudo conectar con el servidor del backend (http://localhost:3000). Verifica que la API esté ejecutándose.');
+    const error = new Error(isLocal
+      ? 'No se pudo conectar con el servidor del backend. Verifica que la API esté ejecutándose en http://localhost:3000.'
+      : 'No se pudo conectar con el servicio de matrícula. Intenta de nuevo más tarde.');
     error.isNetworkError = true;
     throw error;
   }
