@@ -1,8 +1,9 @@
 // js/catalog.js
 // Carga el catálogo real de secciones y asignaturas desde GET /api/sections
-import { apiFetch, populateHeaderUser } from './utils.js';
+import { apiFetch, populateHeaderUser, requireAuth } from './utils.js';
 
 export async function loadCatalog() {
+  if (!requireAuth('student')) return;
   populateHeaderUser();
   const container = document.getElementById('catalogContainer');
   if (!container) return;
