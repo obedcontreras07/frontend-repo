@@ -1,10 +1,12 @@
 // js/selection.js
 // Gestiona la selección provisional, confirmación (POST /api/enroll) y retiro (POST /api/enroll/:id/withdraw)
-import { apiFetch, CURRENT_PERIOD, populateHeaderUser, requireAuth } from './utils.js';
+import { apiFetch, getActivePeriod, populateHeaderUser, requireAuth } from './utils.js';
 
 export async function loadSelection() {
   if (!requireAuth('student')) return;
   populateHeaderUser();
+
+  const activePeriod = await getActivePeriod();
 
   const container = document.getElementById('selectionContainer');
   const totalCreditsElem = document.getElementById('totalCredits');
@@ -190,7 +192,7 @@ export async function loadSelection() {
           method: 'POST',
           body: JSON.stringify({
             sectionIds,
-            period: CURRENT_PERIOD
+            period: activePeriod
           })
         });
 
@@ -207,7 +209,7 @@ export async function loadSelection() {
   }
 
   try {
-    const resp = await apiFetch(`/enroll/me?period=${encodeURIComponent(CURRENT_PERIOD)}`);
+    const resp = await apiFetch(`/enroll/me?period=${encodeURIComponent(activePeriod)}`);
     localStorage.setItem('confirmedEnrollment', JSON.stringify(resp.data));
     renderConfirmed(resp.data);
   } catch (err) {

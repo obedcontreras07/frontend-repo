@@ -1,6 +1,6 @@
 // js/profile.js
 // Carga y actualiza el perfil real del estudiante (GET/PATCH /api/auth/me)
-import { apiFetch, CURRENT_PERIOD, populateHeaderUser, requireAuth, setUser } from './utils.js';
+import { apiFetch, getActivePeriod, populateHeaderUser, requireAuth, setUser } from './utils.js';
 
 function renderUser(user) {
   if (!user) return;
@@ -48,7 +48,8 @@ async function initProfile() {
   }
 
   try {
-    const enrollResp = await apiFetch(`/enroll/me?period=${encodeURIComponent(CURRENT_PERIOD)}`);
+    const activePeriod = await getActivePeriod();
+    const enrollResp = await apiFetch(`/enroll/me?period=${encodeURIComponent(activePeriod)}`);
     const enrollment = enrollResp.data;
     const count = (enrollment?.sections || []).length;
     const credits = enrollment?.totalCredits ?? 0;

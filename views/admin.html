@@ -236,7 +236,11 @@
         <div id="approvedSubjectsCard" class="unah-card d-none">
           <div class="unah-card-header">
             <h2 class="unah-card-title" id="approvedStudentTitle">Asignaturas Aprobadas</h2>
-            <button type="button" id="closeApprovedBtn" class="btn-unah-outline" style="padding: 0.3rem 0.9rem; font-size: 0.8rem;">Cerrar</button>
+            <div class="d-flex gap-2">
+              <button type="button" id="selectAllApprovedBtn" class="btn-unah-blue" style="padding: 0.3rem 0.85rem; font-size: 0.8rem;">Seleccionar todas</button>
+              <button type="button" id="clearAllApprovedBtn" class="btn-unah-outline" style="padding: 0.3rem 0.85rem; font-size: 0.8rem;">Limpiar</button>
+              <button type="button" id="closeApprovedBtn" class="btn-unah-outline" style="padding: 0.3rem 0.85rem; font-size: 0.8rem;">Cerrar</button>
+            </div>
           </div>
           <form id="approvedSubjectsForm">
             <input type="hidden" id="approvedStudentId">

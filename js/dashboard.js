@@ -1,6 +1,6 @@
 // js/dashboard.js
-// Carga el estado real de matrícula desde GET /api/enroll/me
-import { apiFetch, CURRENT_PERIOD, getUser, populateHeaderUser, requireAuth } from './utils.js';
+// Carga el estado real de matrícula desde GET /api/enroll/me usando el período activo
+import { apiFetch, getActivePeriod, getUser, populateHeaderUser, requireAuth } from './utils.js';
 
 async function initDashboard() {
   if (!requireAuth('student')) return;
@@ -14,9 +14,10 @@ async function initDashboard() {
 
   const dashCredits = document.getElementById('dashCredits');
   const classList = document.querySelector('.unah-class-list');
+  const activePeriod = await getActivePeriod();
 
   try {
-    const resp = await apiFetch(`/enroll/me?period=${encodeURIComponent(CURRENT_PERIOD)}`);
+    const resp = await apiFetch(`/enroll/me?period=${encodeURIComponent(activePeriod)}`);
     const enrollment = resp.data;
     localStorage.setItem('confirmedEnrollment', JSON.stringify(enrollment));
 

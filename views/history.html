@@ -103,15 +103,15 @@
       <!-- MÉTRICAS RESUMEN -->
       <div class="unah-metrics-grid">
         <div class="unah-metric-card">
-          <div class="unah-metric-label">Índice Académico Global</div>
-          <div class="unah-metric-value">88%</div>
+          <div class="unah-metric-label">Asignaturas Aprobadas</div>
+          <div class="unah-metric-value" id="historyApprovedCount">0 clases</div>
         </div>
         <div class="unah-metric-card blue-accent">
           <div class="unah-metric-label">UV Aprobadas (Histórico)</div>
-          <div class="unah-metric-value">42 UV</div>
+          <div class="unah-metric-value" id="historyApprovedCredits">0 UV</div>
         </div>
         <div class="unah-metric-card">
-          <div class="unah-metric-label">Período Vigente (II-2026)</div>
+          <div class="unah-metric-label">Período Vigente (<span class="js-current-period">II-2026</span>)</div>
           <div class="unah-metric-value" id="historyCurrentCredits">0 UV</div>
         </div>
       </div>
@@ -119,7 +119,7 @@
       <!-- COMPROBANTE DE MATRÍCULA ACTUAL -->
       <div class="unah-card">
         <div class="unah-card-header">
-          <h2 class="unah-card-title">Comprobante de Matrícula — II Período 2026</h2>
+          <h2 class="unah-card-title">Comprobante de Matrícula — <span class="js-current-period">II-2026</span></h2>
           <span class="badge bg-primary-subtle text-primary border" id="historyStatusBadge">Sin confirmar</span>
         </div>
         <div id="currentEnrollmentContainer">
@@ -138,47 +138,14 @@
         </div>
       </div>
 
-      <!-- HISTORIAL DE PERÍODOS ANTERIORES -->
+      <!-- ASIGNATURAS APROBADAS / CURSADAS REALES -->
       <div class="unah-card">
         <div class="unah-card-header">
-          <h2 class="unah-card-title">Períodos Anteriores (I PAC 2026)</h2>
-          <span class="badge bg-light text-muted border">Cerrado</span>
+          <h2 class="unah-card-title">Asignaturas Aprobadas / Cursadas</h2>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Expediente Académico</span>
         </div>
-        <div class="table-responsive">
-          <table class="unah-table">
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Asignatura</th>
-                <th>UV</th>
-                <th>Nota</th>
-                <th>Observación</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="badge bg-light text-dark border font-monospace">INF-210</span></td>
-                <td><strong>Programación Orientada a Objetos</strong></td>
-                <td>4 UV</td>
-                <td><strong>91%</strong></td>
-                <td><span class="badge bg-success-subtle text-success border border-success-subtle">Aprobada</span></td>
-              </tr>
-              <tr>
-                <td><span class="badge bg-light text-dark border font-monospace">INF-220</span></td>
-                <td><strong>Base de Datos I</strong></td>
-                <td>4 UV</td>
-                <td><strong>86%</strong></td>
-                <td><span class="badge bg-success-subtle text-success border border-success-subtle">Aprobada</span></td>
-              </tr>
-              <tr>
-                <td><span class="badge bg-light text-dark border font-monospace">MAT-112</span></td>
-                <td><strong>Álgebra Lineal</strong></td>
-                <td>3 UV</td>
-                <td><strong>87%</strong></td>
-                <td><span class="badge bg-success-subtle text-success border border-success-subtle">Aprobada</span></td>
-              </tr>
-            </tbody>
-          </table>
+        <div id="approvedSubjectsHistoryContainer">
+          <div class="text-center py-4 text-muted">Cargando asignaturas aprobadas...</div>
         </div>
       </div>
     </main>

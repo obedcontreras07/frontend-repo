@@ -5,6 +5,7 @@ import { apiFetch, populateHeaderUser, requireAuth } from './utils.js';
 let cachedSubjects = [];
 let cachedSections = [];
 let cachedPeriods = [];
+let cachedStudents = [];
 
 function showFeedback(message, type = 'success') {
   const el = document.getElementById('adminFeedback');
@@ -58,7 +59,8 @@ async function loadAllAdminData() {
     cachedSubjects = subjectsResp.data || [];
     cachedSections = sectionsResp.data || [];
     cachedPeriods = periodsResp.data || [];
-    const students = studentsResp.data || [];
+    cachedStudents = studentsResp.data || [];
+    const students = cachedStudents;
     const enrollments = enrollmentsResp.data || [];
     const occupancy = occupancyResp.data || [];
     const demand = demandResp.data || [];
@@ -387,8 +389,11 @@ function renderPeriods(periods) {
               <td><small class="text-muted">${formatDateTime(p.enrollmentStart)}</small></td>
               <td><small class="text-muted">${formatDateTime(p.enrollmentEnd)}</small></td>
               <td><small class="text-muted">${formatDateTime(p.withdrawalDeadline)}</small></td>
-              <td style="text-align:right;">
-                <button class="btn-unah-outline btn-load-period" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-code="${p.code}">Editar</button>
+              <td style="text-align:right; white-space: nowrap;">
+                <button class="btn-unah-outline btn-load-period me-1" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-code="${p.code}">Editar</button>
+                ${p.status === 'closed'
+                  ? `<button class="btn-unah-danger btn-delete-period" data-id="${p._id}" data-code="${p.code}">Eliminar</button>`
+                  : ''}
               </td>
             </tr>
           `).join('')}
@@ -408,6 +413,20 @@ function renderPeriods(periods) {
       document.getElementById('perEnrollEnd').value = toLocalInputValue(p.enrollmentEnd);
       document.getElementById('perWithdrawDeadline').value = toLocalInputValue(p.withdrawalDeadline);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  el.querySelectorAll('.btn-delete-period').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-code');
+      if (!window.confirm(`¿Eliminar el período cerrado "${code}"?`)) return;
+      try {
+        const resp = await apiFetch(`/admin/periods/${btn.getAttribute('data-id')}`, { method: 'DELETE' });
+        showFeedback(resp.message || `Período ${code} eliminado.`);
+        loadAllAdminData();
+      } catch (err) {
+        showFeedback(err.message, 'danger');
+      }
     });
   });
 }
@@ -442,12 +461,15 @@ function renderStudents(students) {
     btn.addEventListener('click', () => {
       const studentId = btn.getAttribute('data-id');
       const studentName = btn.getAttribute('data-name');
+      const studentObj = cachedStudents.find((s) => String(s._id) === String(studentId));
+      const approvedSet = new Set((studentObj?.completedSubjects || []).map(String));
+
       document.getElementById('approvedStudentId').value = studentId;
-      document.getElementById('approvedStudentTitle').textContent = `Asignaturas Aprobadas — ${studentName}`;
+      document.getElementById('approvedStudentTitle').textContent = `Asignaturas Aprobadas — ${studentName} (${approvedSet.size} guardadas)`;
       const box = document.getElementById('approvedCheckboxesBox');
       box.innerHTML = cachedSubjects.map((s) => `
         <label class="form-check-label d-inline-flex align-items-center gap-1" style="cursor:pointer;">
-          <input type="checkbox" class="form-check-input approved-sub-chk" value="${s._id}">
+          <input type="checkbox" class="form-check-input approved-sub-chk" value="${s._id}" ${approvedSet.has(String(s._id)) ? 'checked' : ''}>
           <span><strong>${s.code}</strong> - ${s.name}</span>
         </label>
       `).join('');
@@ -488,6 +510,12 @@ function setupForms() {
   document.getElementById('cancelSecEditBtn')?.addEventListener('click', resetSectionForm);
   document.getElementById('closeApprovedBtn')?.addEventListener('click', () => {
     document.getElementById('approvedSubjectsCard').classList.add('d-none');
+  });
+  document.getElementById('selectAllApprovedBtn')?.addEventListener('click', () => {
+    document.querySelectorAll('.approved-sub-chk').forEach((chk) => { chk.checked = true; });
+  });
+  document.getElementById('clearAllApprovedBtn')?.addEventListener('click', () => {
+    document.querySelectorAll('.approved-sub-chk').forEach((chk) => { chk.checked = false; });
   });
 
   document.getElementById('createSubjectForm')?.addEventListener('submit', async (e) => {

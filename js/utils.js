@@ -5,6 +5,22 @@ export const API_BASE = isLocal
   : 'https://registro-unah-backend.onrender.com/api';
 export const CURRENT_PERIOD = 'II-2026';
 
+export async function getActivePeriod() {
+  try {
+    const resp = await apiFetch('/periods/active');
+    const code = resp?.data?.code;
+    if (code) {
+      document.querySelectorAll('.js-current-period').forEach((el) => {
+        el.textContent = code;
+      });
+      return code;
+    }
+  } catch {
+    // Fallback si no hay período abierto o el endpoint aún no responde
+  }
+  return CURRENT_PERIOD;
+}
+
 export function getToken() {
   return localStorage.getItem('token');
 }
