@@ -2,6 +2,16 @@
 // Carga el comprobante oficial, movimientos reales y asignaturas aprobadas (GET /api/auth/me)
 import { apiFetch, getActivePeriod, getUser, populateHeaderUser, requireAuth } from './utils.js';
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
 async function initHistory() {
   if (!requireAuth('student')) return;
   populateHeaderUser();
@@ -143,7 +153,7 @@ async function initHistory() {
       const events = histResp.data?.events || [];
 
       if (events.length === 0) {
-        eventsContainer.innerHTML = '<div class="text-muted py-3 text-center small">Aún no hay movimientos de matrícula o retiro registrados.</div>';
+        eventsContainer.innerHTML = '<div class="text-muted py-3 text-center small">Aún no hay movimientos de matrícula, retiro o cancelación registrados.</div>';
         return;
       }
 
@@ -160,19 +170,29 @@ async function initHistory() {
               </tr>
             </thead>
             <tbody>
-              ${events.map((ev) => `
+              ${events.map((ev) => {
+                const cancelled = ev.action === 'cancelled';
+                const enrolled = ev.action === 'enrolled';
+                const actionLabel = enrolled ? 'Matriculada' : cancelled ? 'Cancelada por administración' : 'Retirada';
+                const actionClass = enrolled ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle';
+                const adminName = ev.performedBy
+                  ? `${ev.performedBy.firstName || ''} ${ev.performedBy.lastName || ''}`.trim()
+                  : '';
+                const details = [ev.reason, cancelled && adminName ? `Registrada por: ${adminName}` : ''].filter(Boolean).join(' · ');
+                return `
                 <tr>
                   <td><small class="text-muted">${ev.createdAt ? new Date(ev.createdAt).toLocaleString('es-HN') : '—'}</small></td>
                   <td>
-                    <span class="badge ${ev.action === 'enrolled' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'}">
-                      ${ev.action === 'enrolled' ? 'Matriculada' : 'Retirada'}
+                    <span class="badge ${actionClass}">
+                      ${actionLabel}
                     </span>
                   </td>
                   <td><strong>${ev.section?.subject?.code || ''} - ${ev.section?.subject?.name || 'Asignatura'}</strong></td>
                   <td>${ev.section?.sectionCode || 'A'}</td>
-                  <td><small class="text-muted">${ev.reason || '—'}</small></td>
+                  <td><small class="text-muted">${escapeHtml(details || '—')}</small></td>
                 </tr>
-              `).join('')}
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>

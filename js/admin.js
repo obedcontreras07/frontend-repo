@@ -113,7 +113,7 @@ function renderOccupancy(items) {
                 </div>
               </td>
               <td>${s.available}</td>
-              <td><span class="badge ${s.status === 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${s.status}</span></td>
+              <td><span class="badge ${s.cancelled ? 'bg-danger-subtle text-danger' : s.status === 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${s.cancelled ? 'Cancelada' : s.status === 'active' ? 'Activa' : 'Inactiva'}</span></td>
             </tr>
           `;
           }).join('')}
@@ -312,12 +312,15 @@ function renderSections(sections, subjects, periods) {
               <td>${sec.classroom || '—'}</td>
               <td><small class="text-muted">${Array.isArray(sec.schedule) ? sec.schedule.join(', ') : ''}</small></td>
               <td>${sec.enrolledCount} / ${sec.capacity}</td>
-              <td><span class="badge ${sec.status === 'active' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${sec.status}</span></td>
+              <td><span class="badge ${sec.cancelledAt ? 'bg-danger-subtle text-danger' : sec.status === 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${sec.cancelledAt ? 'Cancelada' : sec.status === 'active' ? 'Activa' : 'Inactiva'}</span></td>
               <td style="text-align:right; white-space: nowrap;">
-                <button class="btn-unah-outline btn-edit-sec me-1" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-id="${sec._id}">Editar</button>
-                ${sec.status === 'active'
-                  ? `<button class="btn-unah-danger btn-deact-sec" data-id="${sec._id}">Desactivar</button>`
-                  : `<button class="btn-unah-blue btn-react-sec" style="padding:0.35rem 0.85rem; font-size:0.8rem;" data-id="${sec._id}">Reactivar</button>`}
+                ${!sec.cancelledAt ? `<button class="btn-unah-outline btn-edit-sec me-1" style="padding:0.35rem 0.8rem; font-size:0.8rem;" data-id="${sec._id}">Editar</button>` : ''}
+                ${!sec.cancelledAt
+                  ? `<button class="btn-unah-danger btn-deact-sec" data-id="${sec._id}">${sec.status === 'active' ? 'Cancelar sección' : 'Completar cancelación'}</button>`
+                  : ''}
+                ${sec.status === 'inactive' && !sec.cancelledAt
+                  ? `<button class="btn-unah-blue btn-react-sec ms-1" style="padding:0.35rem 0.85rem; font-size:0.8rem;" data-id="${sec._id}">Reactivar</button>`
+                  : ''}
               </td>
             </tr>
           `).join('')}
@@ -347,12 +350,33 @@ function renderSections(sections, subjects, periods) {
 
   el.querySelectorAll('.btn-deact-sec').forEach((btn) => {
     btn.addEventListener('click', async () => {
+      const section = cachedSections.find((item) => item._id === btn.getAttribute('data-id'));
+      if (!section) return;
+      const reason = window.prompt('Indique el motivo de la cancelación (máximo 500 caracteres):');
+      if (reason === null) return;
+      const trimmedReason = reason.trim();
+      if (!trimmedReason || trimmedReason.length > 500) {
+        showFeedback('El motivo es obligatorio y no puede superar 500 caracteres.', 'danger');
+        return;
+      }
+
+      const affected = Number(section.enrolledCount) || 0;
+      const confirmation = affected === 1
+        ? 'La sección se quitará de 1 matrícula y el estudiante verá el motivo en su historial. ¿Desea continuar?'
+        : `La sección se quitará de ${affected} matrículas y los estudiantes afectados verán el motivo en su historial. ¿Desea continuar?`;
+      if (!window.confirm(confirmation)) return;
+
+      btn.disabled = true;
       try {
-        await apiFetch(`/admin/sections/${btn.getAttribute('data-id')}/deactivate`, { method: 'PATCH' });
-        showFeedback('Sección desactivada.');
-        loadAllAdminData();
+        const response = await apiFetch(`/admin/sections/${section._id}/deactivate`, {
+          method: 'PATCH',
+          body: JSON.stringify({ reason: trimmedReason })
+        });
+        showFeedback(response.message || 'Sección cancelada.');
+        await loadAllAdminData();
       } catch (err) {
         showFeedback(err.message, 'danger');
+        btn.disabled = false;
       }
     });
   });
