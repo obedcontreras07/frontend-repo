@@ -31,11 +31,20 @@ export async function loadSelection() {
     if (confirmBtn) confirmBtn.style.display = 'none';
 
     if (sections.length === 0) {
+      const provisional = JSON.parse(localStorage.getItem('selectedSubjects') || '[]');
+      if (provisional.length > 0) {
+        showFeedback(`Tu matrícula anterior en ${enrollment.period} quedó sin secciones activas. Confirma tu nueva selección cuando estés listo.`, 'info');
+        renderProvisional();
+        return;
+      }
       container.innerHTML = `
         <div class="alert alert-warning mb-3">
-          Todas las asignaturas de tu matrícula en el período <strong>${enrollment.period}</strong> fueron retiradas.
+          Todas las asignaturas de tu matrícula en el período <strong>${enrollment.period}</strong> fueron retiradas o canceladas.
         </div>
-        <a href="/history.html" class="btn-unah-blue">Ver Historial y Movimientos</a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/catalog.html" class="btn-unah-gold">+ Ver Oferta Académica</a>
+          <a href="/history.html" class="btn-unah-blue">Ver Historial y Movimientos</a>
+        </div>
       `;
       return;
     }
