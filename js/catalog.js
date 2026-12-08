@@ -10,8 +10,12 @@ export async function loadCatalog() {
   if (!container) return;
 
   try {
-    const resp = await apiFetch('/sections');
+    const [resp, meResp] = await Promise.all([
+      apiFetch('/sections'),
+      apiFetch('/auth/me').catch(() => null)
+    ]);
     const sections = Array.isArray(resp.data) ? resp.data : [];
+    const completedIds = new Set((meResp?.user?.completedSubjects || []).map((s) => String(s._id || s)));
 
     const catalogData = sections.map((sec) => ({
       sectionId: sec._id,
@@ -55,6 +59,7 @@ export async function loadCatalog() {
             <tbody>
               ${items.map((item) => {
                 const isFull = item.enrolledCount >= item.capacity;
+                const isApproved = completedIds.has(String(item.subjectId));
                 const isSelected = selected.some((s) => s.sectionId === item.sectionId);
                 return `
                 <tr>
@@ -78,9 +83,9 @@ export async function loadCatalog() {
                       data-teacher="${item.teacher}"
                       data-classroom="${item.classroom}"
                       data-schedule="${item.schedule}"
-                      ${isFull || isSelected ? 'disabled style="opacity: 0.6; cursor: not-allowed;"' : ''}
+                      ${isApproved || isFull || isSelected ? 'disabled style="opacity: 0.6; cursor: not-allowed;"' : ''}
                     >
-                      ${isFull ? 'Sin cupo' : isSelected ? 'En lista' : '+ Matricular'}
+                      ${isApproved ? 'Ya aprobada' : isFull ? 'Sin cupo' : isSelected ? 'En lista' : '+ Matricular'}
                     </button>
                   </td>
                 </tr>
